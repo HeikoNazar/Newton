@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import strip %}
+{% block title %}Results for {{ submission.filename }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="muted crumbs"><a href="{{ url_for('submissions.upload_page') }}">Upload</a> / Results</p>
+  <h1>Results for <span class="mono">{{ submission.filename }}</span></h1>
+  <p class="muted">
+    {{ submission.task_title }}, submitted {{ submission.submitted_at.strftime('%d %b %Y at %H:%M') }}
+  </p>
+
+  <div class="summary {{ 'summary-pass' if submission.all_passed else 'summary-fail' }}" role="status">
+    <div>
+      <p class="summary-title">
+        {% if submission.all_passed %}All {{ submission.total }} tests passed{% else %}{{ submission.passed }} of {{ submission.total }} tests passed{% endif %}
+      </p>
+      <p class="summary-sub">
+        {% if submission.all_passed %}This task is done.{% else %}Fix the failing tests and upload the file again.{% endif %}
+      </p>
+    </div>
+    <div aria-hidden="true">{{ strip(tiles, "big") }}</div>
+  </div>
+
+  <h2>Test results</h2>
+  <table class="results">
+    <thead>
+      <tr><th scope="col">Result</th><th scope="col">Test</th><th scope="col">Details</th></tr>
+    </thead>
+    <tbody>
+      {% for r in submission.results %}
+      <tr>
+        <td>
+          {% if r.passed %}<span class="chip chip-pass">Passed</span>{% else %}<span class="chip chip-fail">Failed</span>{% endif %}
+        </td>
+        <td class="mono">{{ r.test_name }}</td>
+        <td>{{ r.message or 'Output matched.' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="actions">
+    <a class="btn" href="{{ url_for('submissions.upload_page', task=submission.task_id) }}">Upload a new version</a>
+    <a class="btn btn-quiet" href="{{ url_for('submissions.tasks') }}">See all tasks</a>
+  </div>
+</section>
+{% endblock %}

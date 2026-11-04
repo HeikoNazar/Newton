@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Upload{% endblock %}
+{% block content %}
+<div class="split">
+  <section class="panel">
+    <h1>Upload your solution</h1>
+    <p class="lede">Choose the task, then add your Python file. Newton runs the tests and shows which ones pass.</p>
+
+    <form id="upload-form" method="post" action="{{ url_for('submissions.upload') }}" enctype="multipart/form-data">
+      <div class="field">
+        <span class="label">Your code</span>
+        <input class="sr-input" type="file" id="file-input" name="file" accept=".py" required
+               aria-describedby="file-hint file-error">
+        <label class="dropzone" for="file-input" id="dropzone">
+          <span class="dz-title" id="dz-title">Drop a .py file here, or click to browse</span>
+          <span class="hint" id="file-hint">Python files only. Maximum size 1 MB.</span>
+        </label>
+        <p class="field-error" id="file-error" role="alert" hidden></p>
+      </div>
+
+      <button class="btn" id="submit-btn" type="submit" disabled>Check my code</button>
+    </form>
+  </section>
+
+  <aside class="panel" aria-labelledby="recent-heading">
+    <h2 id="recent-heading">Recent submissions</h2>
+    {% if recent %}
+    <ul class="list">
+      {% for s in recent %}
+      <li>
+        <a class="list-item" href="{{ url_for('submissions.view_submission', submission_id=s.id) }}">
+          <span class="mono">{{ s.filename }}</span>
+          <span class="muted">{{ s.task_title }}</span>
+          <span class="chip {{ 'chip-pass' if s.all_passed else 'chip-fail' }}">{{ s.passed }} of {{ s.total }} passed</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No submissions yet. Upload a file and your results will show up here.</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} - Newton</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  {% if current_user %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('submissions.upload_page') }}">Newton</a>
+    <nav aria-label="Main">
+      <a href="{{ url_for('submissions.upload_page') }}"
+         {% if request.endpoint == 'submissions.upload_page' %}aria-current="page"{% endif %}>Upload</a>
+      <a href="{{ url_for('submissions.tasks') }}"
+         {% if request.endpoint == 'submissions.tasks' %}aria-current="page"{% endif %}>Tasks</a>
+    </nav>
+    <div class="user">
+      <span>test user</span>
+      <a href="{{ url_for('auth.logout') }}">Log out</a>
+    </div>
+  </header>
+  {% endif %}
+
+  <main id="main" class="{% block main_class %}page{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      <!-- {% for category, message in messages %}
+        <p class="notice notice-{{ category }}" role="alert">{{ message }}</p>
+      {% endfor %}       Change this when we have tests for user upload, show this when such file not found--> 
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if config.MOCK_MODE %}
+  <footer class="footer">Demo mode: results and tasks on these pages are mock data.</footer>
+  {% endif %}
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
