@@ -2,16 +2,22 @@ stages:
   - test
   - build
 
-test:
+test_job:
   stage: test
-  image: python:3.11.9-slim
+  image: python:3.11-slim
   script:
     - pip install -r requirements.txt
     - pytest
 
-build:
+build_job:
   stage: build
   image: docker:27
+  services:
+    - name: docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   script:
     - docker info
-    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
+    - docker build -t group2-app .
