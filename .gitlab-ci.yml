@@ -1,6 +1,5 @@
 stages:
   - test
-  - build
 
 test_job:
   stage: test
@@ -8,16 +7,3 @@ test_job:
   script:
     - pip install -r requirements.txt
     - pytest
-
-build_job:
-  stage: build
-  image: docker:27
-  services:
-    - name: docker:27-dind
-      alias: docker
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-  script:
-    - docker info
-    - docker build -t group2-app .
