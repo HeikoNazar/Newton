@@ -9,7 +9,7 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  {% if current_user %}
+  {% if current_user.is_authenticated %}
   <header class="topbar">
     <a class="brand" href="{{ url_for('submissions.upload_page') }}">Newton</a>
     <nav aria-label="Main">
@@ -19,7 +19,7 @@
          {% if request.endpoint == 'submissions.tasks' %}aria-current="page"{% endif %}>Tasks</a>
     </nav>
     <div class="user">
-      <span>test user</span>
+      <span>{{ current_user.username }}</span>
       <a href="{{ url_for('auth.logout') }}">Log out</a>
     </div>
   </header>
@@ -27,9 +27,9 @@
 
   <main id="main" class="{% block main_class %}page{% endblock %}">
     {% with messages = get_flashed_messages(with_categories=true) %}
-      <!-- {% for category, message in messages %}
+      {% for category, message in messages %}
         <p class="notice notice-{{ category }}" role="alert">{{ message }}</p>
-      {% endfor %}       Change this when we have tests for user upload, show this when such file not found--> 
+      {% endfor %}
     {% endwith %}
     {% block content %}{% endblock %}
   </main>

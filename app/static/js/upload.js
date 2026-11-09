@@ -5,8 +5,6 @@
   var dzTitle = document.getElementById("dz-title");
   var fileError = document.getElementById("file-error");
   var submitBtn = document.getElementById("submit-btn");
-  var taskSelect = document.getElementById("task_id");
-  var taskHint = document.getElementById("task-hint");
   var defaultTitle = dzTitle.textContent;
   var MAX_BYTES = 1024 * 1024;
 
@@ -42,14 +40,7 @@
     submitBtn.disabled = false;
   }
 
-  function updateTaskHint() {
-    var option = taskSelect.options[taskSelect.selectedIndex];
-    taskHint.textContent = option && option.dataset.hint ? option.dataset.hint : "";
-  }
-
   fileInput.addEventListener("change", validate);
-  taskSelect.addEventListener("change", updateTaskHint);
-  updateTaskHint();
 
   ["dragenter", "dragover"].forEach(function (name) {
     dropzone.addEventListener(name, function (e) {

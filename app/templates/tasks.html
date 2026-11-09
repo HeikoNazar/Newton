@@ -4,16 +4,22 @@
 {% block content %}
 <section class="panel">
   <h1>Tasks</h1>
+  {% if rows %}
   <p class="lede">{{ done_count }} of {{ rows|length }} tasks done.</p>
   <div class="progress" role="img" aria-label="{{ done_count }} of {{ rows|length }} tasks done">
     <div class="progress-bar" style="width: {{ (done_count / rows|length * 100)|round|int }}%"></div>
   </div>
+  {% else %}
+  <p class="lede">No tasks yet.</p>
+  <p class="muted">Tasks will appear here once they are added.</p>
+  {% endif %}
 
   <ul class="tasks">
     {% for row in rows %}
     <li class="task">
       <div class="task-main">
         <h2>{{ row.task.title }}</h2>
+        <p class="muted small">File name: <span class="mono">{{ row.task.filename }}</span></p>
         <p class="muted">{{ row.task.description }}</p>
         <div class="task-strip">
           {{ strip(row.strip) }}
@@ -29,7 +35,7 @@
         {% else %}<span class="chip chip-none">Not started</span>{% endif %}
         <div class="task-links">
           {% if row.latest %}<a href="{{ url_for('submissions.view_submission', submission_id=row.latest.id) }}">Latest result</a>{% endif %}
-          <a href="{{ url_for('submissions.upload_page', task=row.task.id) }}">Upload solution</a>
+          <a href="{{ url_for('submissions.upload_page') }}">Upload solution</a>
         </div>
       </div>
     </li>
