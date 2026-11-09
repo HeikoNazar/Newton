@@ -4,7 +4,7 @@
 <div class="split">
   <section class="panel">
     <h1>Upload your solution</h1>
-    <p class="lede">Choose the task, then add your Python file. Newton runs the tests and shows which ones pass.</p>
+    <p class="lede">Add your Python file. Newton finds the task from the file name, runs the tests and shows which ones pass.</p>
 
     <form id="upload-form" method="post" action="{{ url_for('submissions.upload') }}" enctype="multipart/form-data">
       <div class="field">
@@ -13,7 +13,7 @@
                aria-describedby="file-hint file-error">
         <label class="dropzone" for="file-input" id="dropzone">
           <span class="dz-title" id="dz-title">Drop a .py file here, or click to browse</span>
-          <span class="hint" id="file-hint">Python files only. Maximum size 1 MB.</span>
+          <span class="hint" id="file-hint">Python files only, named like the task (for example add.py). Maximum size 1 MB.</span>
         </label>
         <p class="field-error" id="file-error" role="alert" hidden></p>
       </div>

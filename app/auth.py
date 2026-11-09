@@ -1,56 +1,50 @@
-from functools import wraps
-
-from flask import (
-    Blueprint, flash, redirect, render_template, request, session, url_for,
-)
+from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask_login import login_user, logout_user, login_required, current_user
+from werkzeug.security import generate_password_hash, check_password_hash
+from app.models import db, User
 
 bp = Blueprint("auth", __name__)
 
-
-def login_required(view):
-    @wraps(view)
-    def wrapped(*args, **kwargs):
-        if "user" not in session:
-            return redirect(url_for("auth.login", next=request.path))
-        return view(*args, **kwargs)
-
-    return wrapped
-
-
-@bp.app_context_processor
-def inject_user():
-    return {"current_user": session.get("user")}
-
-
 def _safe_next(target):
-    """Only allow redirects to paths inside this app."""
+    """Only allow redirects to internal application paths."""
     if target and target.startswith("/") and not target.startswith("//"):
         return target
     return url_for("submissions.upload_page")
 
-
 @bp.route("/login", methods=["GET", "POST"])
 def login():
+    if current_user.is_authenticated:
+        return redirect(url_for("submissions.upload_page"))
+
     if request.method == "POST":
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
 
-        # MOCK: any non-empty username and password is accepted.
-        # TODO: replace with a real user lookup and password hash check.
         if not username or not password:
             flash("Enter your username and password.", "error")
             return render_template("login.html", username=username), 400
 
-        session.clear()
-        session["user"] = username
+        user = User.query.filter_by(username=username).first()
+
+        # If user does not exist yet, auto-register them with hashed password
+        if not user:
+            user = User(
+                username=username,
+                password_hash=generate_password_hash(password)
+            )
+            db.session.add(user)
+            db.session.commit()
+        elif not check_password_hash(user.password_hash, password):
+            flash("Invalid credentials.", "error")
+            return render_template("login.html", username=username), 400
+
+        login_user(user)
         return redirect(_safe_next(request.args.get("next")))
 
-    if "user" in session:
-        return redirect(url_for("submissions.upload_page"))
     return render_template("login.html", username="")
 
-
 @bp.route("/logout")
+@login_required
 def logout():
-    session.clear()
+    logout_user()
     return redirect(url_for("auth.login"))
