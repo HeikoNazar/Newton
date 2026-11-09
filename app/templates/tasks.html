@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import strip %}
+{% block title %}Tasks{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1>Tasks</h1>
+  <p class="lede">{{ done_count }} of {{ rows|length }} tasks done.</p>
+  <div class="progress" role="img" aria-label="{{ done_count }} of {{ rows|length }} tasks done">
+    <div class="progress-bar" style="width: {{ (done_count / rows|length * 100)|round|int }}%"></div>
+  </div>
+
+  <ul class="tasks">
+    {% for row in rows %}
+    <li class="task">
+      <div class="task-main">
+        <h2>{{ row.task.title }}</h2>
+        <p class="muted">{{ row.task.description }}</p>
+        <div class="task-strip">
+          {{ strip(row.strip) }}
+          <span class="muted small">
+            {% if row.best %}Best attempt: {{ row.best.passed }} of {{ row.best.total }} tests passed, {{ row.attempts }} attempt{{ '' if row.attempts == 1 else 's' }}
+            {% else %}Not attempted yet{% endif %}
+          </span>
+        </div>
+      </div>
+      <div class="task-side">
+        {% if row.done %}<span class="chip chip-pass">Done</span>
+        {% elif row.attempts %}<span class="chip chip-fail">Not done</span>
+        {% else %}<span class="chip chip-none">Not started</span>{% endif %}
+        <div class="task-links">
+          {% if row.latest %}<a href="{{ url_for('submissions.view_submission', submission_id=row.latest.id) }}">Latest result</a>{% endif %}
+          <a href="{{ url_for('submissions.upload_page', task=row.task.id) }}">Upload solution</a>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import strip %}
+{% block title %}Log in{% endblock %}
+{% block main_class %}page page-center{% endblock %}
+{% block content %}
+<section class="login">
+  <h1>Log in to Newton</h1>
+  <p class="lede">Upload your solution and see if it passes all tests.</p>
+
+  <form method="post" novalidate>
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" name="username" type="text" value="{{ username }}"
+             autocomplete="username" autofocus required>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password"
+             autocomplete="current-password" required>
+    </div>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+  {% if config.MOCK_MODE %}
+  <p class="hint">Demo mode: any username and password works.</p>
+  {% endif %}
+</section>
+{% endblock %}

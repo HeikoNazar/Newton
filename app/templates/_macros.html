@@ -1,0 +1,9 @@
+{% macro strip(tiles, size="") %}
+<ul class="strip {{ size }}" role="list" aria-label="Test results">
+  {% for t in tiles %}
+  <li class="tile tile-{{ t.state }}">
+    <span class="sr">{{ t.name }}: {{ {'pass': 'passed', 'fail': 'failed', 'none': 'not run'}[t.state] }}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
