@@ -1,37 +1,29 @@
-# Targets: make build | make test | make run | make clean
-# Override examples:  make run PORT=4000
-# ---------------------------------------------------------------------------
+
+# Code Checker - Cross-platform Makefile
+# Works with GNU Make on Windows, macOS and Linux.
 
 .PHONY: build test run clean help
 
+IMAGE ?= newton
 PORT ?= 5000
-VENV := .venv
-PYTHON := $(VENV)/bin/python
 
 help:
-	@echo "Code Checker - Makefile"
-	@echo "  make build   create virtualenv and install dependencies"
-	@echo "  make test    run the pytest suite (fails if any test fails)"
-	@echo "  make run     start the Flask web app"
-	@echo "  make clean   remove generated files"
-	@echo "Current PORT default: $(PORT)"
+	@echo "Code Checker"
+	@echo "  make build   Build Docker image"
+	@echo "  make test    Run pytest suite"
+	@echo "  make run     Start Flask application"
+	@echo "  make clean   Remove generated files"
 
-# Re-installs only when requirements.txt changes
-$(VENV)/.installed: requirements.txt
-	python3 -m venv $(VENV)
-	$(PYTHON) -m pip install --upgrade pip
-	$(PYTHON) -m pip install -r requirements.txt
-	touch $@
+build:
+	docker build -t $(IMAGE) .
 
-build: $(VENV)/.installed
+test:
+	docker run --rm $(IMAGE) python -m pytest -q
 
-test: build
-	$(PYTHON) -m pytest -v
+run:
+	@echo "Application: http://localhost:$(PORT)/"
+	docker run --rm -p $(PORT):5000 $(IMAGE)
 
-run: build
-	PORT=$(PORT) $(PYTHON) app.py
 
 clean:
-	rm -rf $(VENV) __pycache__ */__pycache__ .pytest_cache htmlcov .coverage
-	find uploads -type f ! -name .gitkeep -delete 2>/dev/null || true
-	# Week 9+: docker compose down -v
+	python -c "import shutil; shutil.rmtree('instance', ignore_errors=True); [shutil.rmtree(p, ignore_errors=True) for p in __import__('pathlib').Path('.').rglob('__pycache__')]"

@@ -2,3 +2,4 @@ flask
 pytest
 flask-sqlalchemy
 flask-login
+gunicorn
