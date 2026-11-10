@@ -1,5 +1,5 @@
 import os
-from flask import Flask, flash, redirect, url_for
+from flask import Flask
 from flask_login import LoginManager
 from app.models import db, User, Task, TestCase
 
@@ -21,46 +21,38 @@ def seed_initial_tasks():
         },
         {
             "id": 2,
-            "title": "Reverse a string",
-            "description": "Define reverse_string(s) that returns s backwards.",
+            "title": "Subtract two numbers",
+            "description": "Define subtract(a, b) that returns a minus b.",
             "tests": [
-                {"name": "reverse_string('abc')", "expected": "'cba'"},
-                {"name": "reverse_string('')", "expected": "''"},
-                {"name": "reverse_string('a')", "expected": "'a'"},
-                {"name": "reverse_string('Hello')", "expected": "'olleH'"},
+                {"name": "subtract(5, 2)", "expected": "3"},
+                {"name": "subtract(0, 5)", "expected": "-5"},
             ]
         },
         {
             "id": 3,
-            "title": "Count vowels",
-            "description": "Define count_vowels(s) that returns how many vowels s contains.",
+            "title": "Check if number is even",
+            "description": "Define is_even(n) that returns True if n is even, False otherwise.",
             "tests": [
-                {"name": "count_vowels('hello')", "expected": "2"},
-                {"name": "count_vowels('xyz')", "expected": "0"},
-                {"name": "count_vowels('AEIOU')", "expected": "5"},
+                {"name": "is_even(4)", "expected": "True"},
+                {"name": "is_even(7)", "expected": "False"},
             ]
         },
         {
             "id": 4,
-            "title": "Find the maximum",
-            "description": "Define find_max(nums) that returns the largest number in a list.",
+            "title": "Reverse a string",
+            "description": "Define reverse_string(s) that returns s reversed.",
             "tests": [
-                {"name": "find_max([1, 5, 3])", "expected": "5"},
-                {"name": "find_max([-2, -8])", "expected": "-2"},
-                {"name": "find_max([7])", "expected": "7"},
+                {"name": "reverse_string('hello')", "expected": "'olleh'"},
             ]
         },
         {
             "id": 5,
-            "title": "FizzBuzz",
-            "description": "Define fizzbuzz(n) that returns 'Fizz', 'Buzz', 'FizzBuzz' or str(n).",
+            "title": "Calculate factorial",
+            "description": "Define factorial(n) that returns n!.",
             "tests": [
-                {"name": "fizzbuzz(15)", "expected": "'FizzBuzz'"},
-                {"name": "fizzbuzz(3)", "expected": "'Fizz'"},
-                {"name": "fizzbuzz(5)", "expected": "'Buzz'"},
-                {"name": "fizzbuzz(7)", "expected": "'7'"},
+                {"name": "factorial(5)", "expected": "120"},
             ]
-        }
+        },
     ]
 
     for item in tasks_data:
@@ -69,7 +61,7 @@ def seed_initial_tasks():
         for t in item["tests"]:
             test_case = TestCase(task=task, name=t["name"], expected=str(t["expected"]))
             db.session.add(test_case)
-    
+
     db.session.commit()
 
 def create_app(test_config=None):
@@ -79,10 +71,8 @@ def create_app(test_config=None):
     db_path = os.path.join(app.instance_path, 'app.db')
 
     app.config.from_mapping(
-        SECRET_KEY=os.environ.get("SECRET_KEY", "dev-only-change-me"),
-        MAX_CONTENT_LENGTH=1 * 1024 * 1024,
-        MOCK_MODE=False,
-        SQLALCHEMY_DATABASE_URI=f"sqlite:///{db_path}",
+        SECRET_KEY='dev-key-for-testing',
+        SQLALCHEMY_DATABASE_URI=f'sqlite:///{db_path}',
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
     )
 
@@ -97,24 +87,16 @@ def create_app(test_config=None):
 
     @login_manager.user_loader
     def load_user(user_id):
-        return User.query.get(int(user_id))
+        return db.session.get(User, int(user_id))
+
+    from app.auth import bp as auth_bp
+    from app.submissions import bp as submissions_bp
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(submissions_bp)
 
     with app.app_context():
         db.create_all()
         seed_initial_tasks()
-
-    try:
-        from . import auth, submissions
-        app.register_blueprint(auth.bp)
-        app.register_blueprint(submissions.bp)
-    except ImportError:
-        @app.route("/")
-        def home():
-            return "Hello world!"
-
-    @app.errorhandler(413)
-    def file_too_large(_error):
-        flash("That file is too large. The limit is 1 MB.", "error")
-        return redirect(url_for("submissions.upload_page"))
 
     return app
