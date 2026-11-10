@@ -62,3 +62,6 @@ def task_overview(user_id):
             "strip": strip_for(task, best),
         })
     return overview
+
+def get_task_by_filename(filename):
+    return Task.query.filter_by(filename=filename).first()
