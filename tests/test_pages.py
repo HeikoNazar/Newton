@@ -53,3 +53,46 @@ def test_upload_rejects_non_python_file(client):
 def test_unknown_submission_is_404(client):
     login(client)
     assert client.get("/submissions/9999").status_code == 404
+
+#ensuring rejection of empty fields
+def test_login_rejects_empty_fields(client):
+    response = client.post(
+        "/login",
+        data={"username": "", "password": ""}
+    )
+
+    assert response.status_code == 400
+
+#tests that requesting a submission that does exist
+def test_unknown_submission_is_404(client):
+    response = client.get("/submissions/99999")
+
+    assert response.status_code == 404
+#ensures main page needs login
+def test_main_page_requires_login(client):
+    response = client.get("/")
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+
+#ensures tasks page needs a login
+def test_tasks_page_requires_login(client):
+    response = client.get("/tasks")
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+
+#stops files that arent python
+def test_upload_rejects_non_python_file(client):
+    response = client.post(
+        "/upload",
+        data={
+            "file": (
+                b"this is not a python file",
+                "test.txt"
+            )
+        },
+        content_type="multipart/form-data"
+    )
+
+    assert response.status_code == 400
