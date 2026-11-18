@@ -4,6 +4,7 @@ stages:
 test_job:
   stage: test
   image: python:3.11-slim
+
   script:
     - pip install -r requirements.txt
-    - pytest
+    - pytest -v

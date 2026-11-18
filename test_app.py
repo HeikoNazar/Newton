@@ -28,7 +28,7 @@ def test_user_creation(app):
         user = User(username="testuser", password_hash="hashed_pw")
         db.session.add(user)
         db.session.commit()
-        
+
         saved_user = User.query.filter_by(username="testuser").first()
         assert saved_user is not None
         assert saved_user.username == "testuser"

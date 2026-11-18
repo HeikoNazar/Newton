@@ -14,28 +14,23 @@ def client():
 def login(client):
     return client.post("/login", data={"username": "nazar", "password": "x"})
 
-
 def test_pages_require_login(client):
     for path in ["/", "/tasks", "/submissions/1"]:
         response = client.get(path)
         assert response.status_code == 302
         assert "/login" in response.headers["Location"]
 
-
 def test_login_page_renders(client):
     assert client.get("/login").status_code == 200
-
 
 def test_login_rejects_empty_fields(client):
     response = client.post("/login", data={"username": "", "password": ""})
     assert response.status_code == 400
 
-
 def test_main_and_tasks_pages_render(client):
     login(client)
     assert client.get("/").status_code == 200
     assert b"Add two numbers" in client.get("/tasks").data
-
 
 def test_upload_python_file_redirects_to_results(client):
     login(client)
@@ -45,7 +40,6 @@ def test_upload_python_file_redirects_to_results(client):
     page = client.get(response.headers["Location"])
     assert page.status_code == 200
     assert b"All 4 tests passed" in page.data
-
 
 def test_upload_rejects_non_python_file(client):
     login(client)
