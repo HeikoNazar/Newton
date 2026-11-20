@@ -4,58 +4,20 @@ from werkzeug.utils import secure_filename
 
 from app.models import Task, db
 
-try:
-    from app.db_service import get_task_by_filename
-except ImportError:
-    def get_task_by_filename(filename):
-        return Task.query.filter_by(filename=filename).first()
+from app.db_service import (
+    add_submission,
+    get_submission,
+    get_task_by_filename,
+    recent_submissions,
+    task_overview,
+    get_task_by_filename,
+)
 
-try:
-    from app.db_service import get_task
-except ImportError:
-    def get_task(task_id):
-        return db.session.get(Task, task_id)
-
-try:
-    from app.db_service import add_submission
-except ImportError:
-    from app.models import Submission, Result
-    def add_submission(filename, task, test_results, user_id=None):
-        sub = Submission(filename=filename, task_id=task.id, user_id=user_id)
-        db.session.add(sub)
-        db.session.flush()
-        for r in test_results:
-            res = Result(submission_id=sub.id, test_name=r.get("name", ""), passed=r.get("passed", False))
-            db.session.add(res)
-        db.session.commit()
-        return sub
-
-try:
-    from app.db_service import get_submission
-except ImportError:
-    from app.models import Submission
-    def get_submission(submission_id):
-        return db.session.get(Submission, submission_id)
-
-try:
-    from app.db_service import recent_submissions
-except ImportError:
-    from app.models import Submission
-    def recent_submissions(limit=4, user_id=None):
-        q = Submission.query
-        if user_id:
-            q = q.filter_by(user_id=user_id)
-        return q.order_by(Submission.id.desc()).limit(limit).all()
-
-try:
-    from app.db_service import task_overview
-except ImportError:
-    def task_overview(user_id=None):
-        tasks = Task.query.all()
-        return [{"task": t, "done": False} for t in tasks]
+from app.runner import run_tests
 
 bp = Blueprint("submissions", __name__)
 
+MAX_UPLOAD_BYTES = 1024 * 1024
 
 @bp.route("/")
 @login_required
@@ -96,12 +58,15 @@ def upload():
         )
         return redirect(url_for("submissions.upload_page"))
 
-    code = file.read()
+    code = file.read(MAX_UPLOAD_BYTES + 1)
+    if len(code) > MAX_UPLOAD_BYTES:
+        flash("That file is too large. The limit is 1 MB.", "error")
+        return redirect(url_for("submissions.upload_page"))
     if not code.strip():
         flash("That file is empty.", "error")
         return redirect(url_for("submissions.upload_page"))
 
-    test_results = [{"name": t.name, "passed": True} for t in task.tests]
+    test_results = run_tests(code, task.tests)
     submission = add_submission(filename, task, test_results, user_id=current_user.id)
     return redirect(url_for("submissions.view_submission", submission_id=submission.id))
 
@@ -118,11 +83,10 @@ def tasks():
 
 
 @bp.route("/submissions/<int:submission_id>")
-@bp.route("/submission/<int:submission_id>")
 @login_required
 def view_submission(submission_id):
     submission = get_submission(submission_id)
-    if submission is None or getattr(submission, "user_id", None) != current_user.id:
+    if submission is None or submission.user_id != current_user.id:
         abort(404)
 
     tiles = [

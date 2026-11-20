@@ -10,6 +10,7 @@ def seed_initial_tasks():
     tasks_data = [
         {
             "id": 1,
+            "filename": "add.py",
             "title": "Add two numbers",
             "description": "Define add(a, b) that returns the sum of a and b.",
             "tests": [
@@ -21,6 +22,7 @@ def seed_initial_tasks():
         },
         {
             "id": 2,
+            "filename": "subtract.py",
             "title": "Subtract two numbers",
             "description": "Define subtract(a, b) that returns a minus b.",
             "tests": [
@@ -30,6 +32,7 @@ def seed_initial_tasks():
         },
         {
             "id": 3,
+            "filename": "is_even.py",
             "title": "Check if number is even",
             "description": "Define is_even(n) that returns True if n is even, False otherwise.",
             "tests": [
@@ -39,6 +42,7 @@ def seed_initial_tasks():
         },
         {
             "id": 4,
+            "filename": "reverse_string.py",
             "title": "Reverse a string",
             "description": "Define reverse_string(s) that returns s reversed.",
             "tests": [
@@ -47,6 +51,7 @@ def seed_initial_tasks():
         },
         {
             "id": 5,
+            "filename": "factorial.py",
             "title": "Calculate factorial",
             "description": "Define factorial(n) that returns n!.",
             "tests": [
@@ -56,7 +61,11 @@ def seed_initial_tasks():
     ]
 
     for item in tasks_data:
-        task = Task(id=item["id"], title=item["title"], description=item["description"])
+        task = Task(
+                id=item["id"],
+                filename = item["filename"], 
+                title=item["title"], 
+                description=item["description"])
         db.session.add(task)
         for t in item["tests"]:
             test_case = TestCase(task=task, name=t["name"], expected=str(t["expected"]))
@@ -71,7 +80,7 @@ def create_app(test_config=None):
     db_path = os.path.join(app.instance_path, 'app.db')
 
     app.config.from_mapping(
-        SECRET_KEY='dev-key-for-testing',
+        SECRET_KEY=os.environ.get('SECRET_KEY', 'dev-key-for-testing'),
         SQLALCHEMY_DATABASE_URI=f'sqlite:///{db_path}',
         SQLALCHEMY_TRACK_MODIFICATIONS=False,
     )
