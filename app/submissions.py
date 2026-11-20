@@ -11,6 +11,7 @@ from app.db_service import (
     recent_submissions,
     task_overview,
     get_task_by_filename,
+    get_task,
 )
 
 from app.runner import run_tests

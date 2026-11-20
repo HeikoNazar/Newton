@@ -62,5 +62,5 @@ def task_overview(user_id):
         })
     return overview
 
-def get_task_by_filename(filename):
-    return Task.query.filter_by(filename=filename).first()
+def get_task(task_id):
+    return db.session.get(Task, task_id)
