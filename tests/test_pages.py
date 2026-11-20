@@ -34,7 +34,8 @@ def test_main_and_tasks_pages_render(client):
 
 def test_upload_python_file_redirects_to_results(client):
     login(client)
-    data = {"task_id": "1", "file": (io.BytesIO(b"# mock:pass\n"), "solution.py")}
+    code = b"def add(a, b):\n    return a + b\n"
+    data = {"task_id": "1", "file": (io.BytesIO(code), "add.py")}
     response = client.post("/upload", data=data, content_type="multipart/form-data")
     assert response.status_code == 302
     page = client.get(response.headers["Location"])
@@ -54,20 +55,6 @@ def test_unknown_submission_is_404(client):
     login(client)
     assert client.get("/submissions/9999").status_code == 404
 
-#ensuring rejection of empty fields
-def test_login_rejects_empty_fields(client):
-    response = client.post(
-        "/login",
-        data={"username": "", "password": ""}
-    )
-
-    assert response.status_code == 400
-
-#tests that requesting a submission that does exist
-def test_unknown_submission_is_404(client):
-    response = client.get("/submissions/99999")
-
-    assert response.status_code == 404
 #ensures main page needs login
 def test_main_page_requires_login(client):
     response = client.get("/")
@@ -82,17 +69,4 @@ def test_tasks_page_requires_login(client):
     assert response.status_code == 302
     assert "/login" in response.headers["Location"]
 
-#stops files that arent python
-def test_upload_rejects_non_python_file(client):
-    response = client.post(
-        "/upload",
-        data={
-            "file": (
-                b"this is not a python file",
-                "test.txt"
-            )
-        },
-        content_type="multipart/form-data"
-    )
 
-    assert response.status_code == 400

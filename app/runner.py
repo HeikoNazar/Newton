@@ -6,6 +6,14 @@ import sys
 import tempfile
 
 TIMEOUT_SECONDS = 5
+MEMORY_LIMIT_BYTES = 128 * 1024 * 1024 # 128MB per submission
+
+def _limit_resources():
+    """Runs in the child process before the student's code starts (Linux/macOS only)."""
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS, (MEMORY_LIMIT_BYTES, MEMORY_LIMIT_BYTES))
+    resource.setrlimit(resource.RLIMIT_CPU, (TIMEOUT_SECONDS + 1, TIMEOUT_SECONDS + 1))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (10 * 1024 * 1024, 10 * 1024 * 1024))
 
 # This script runs in a separate Python process, next to the student's file.
 # It loads the file, then evaluates every test expression and compares the
@@ -73,6 +81,7 @@ def run_tests(code_bytes, test_cases):
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 timeout=TIMEOUT_SECONDS,
+                preexec_fn=_limit_resources if os.name == "posix" else None,
             )
         except subprocess.TimeoutExpired:
             return _all_failed(test_cases, f"Timed out after {TIMEOUT_SECONDS} seconds (infinite loop?).")

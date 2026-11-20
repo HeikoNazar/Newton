@@ -1,5 +1,4 @@
-from datetime import datetime
-from app.models import db, Task, Submission, TestResult
+from app.models import db, Task, Submission, TestResult, utcnow
 
 def get_task_by_filename(filename):
     return Task.query.filter(db.func.lower(Task.filename) == filename.lower()).first()
@@ -10,7 +9,7 @@ def add_submission(filename, task, test_results, user_id=None):
         filename=filename,
         task_id=task_id,
         user_id=user_id,
-        submitted_at=datetime.utcnow()
+        submitted_at=utcnow()
     )
     db.session.add(submission)
     db.session.flush()
@@ -63,5 +62,5 @@ def task_overview(user_id):
         })
     return overview
 
-def get_task_by_filename(filename):
-    return Task.query.filter_by(filename=filename).first()
+def get_task(task_id):
+    return db.session.get(Task, task_id)
