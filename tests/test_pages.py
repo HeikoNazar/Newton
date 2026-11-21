@@ -69,4 +69,29 @@ def test_tasks_page_requires_login(client):
     assert response.status_code == 302
     assert "/login" in response.headers["Location"]
 
+#invalid file upload
+def test_upload_rejects_non_python_file(client):
+    response = client.post(
+        "/upload",
+        data={
+            "file": (
+                b"this is not a python file",
+                "test.txt"
+            )
+        },
+        content_type="multipart/form-data"
+    )
 
+    assert response.status_code == 400
+#ensures login on task page
+def test_tasks_page_requires_login(client):
+    response = client.get("/tasks")
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
+#ensures login on main page
+def test_main_page_requires_login(client):
+    response = client.get("/")
+
+    assert response.status_code == 302
+    assert "/login" in response.headers["Location"]
