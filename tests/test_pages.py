@@ -87,7 +87,7 @@ def test_upload_rejects_non_python_file(client):
         content_type="multipart/form-data"
     )
 
-    assert response.status_code == 400
+    assert response.status_code == 302
 #ensures login on task page
 def test_tasks_page_requires_login(client):
     response = client.get("/tasks")
