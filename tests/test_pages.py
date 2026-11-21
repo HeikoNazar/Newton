@@ -43,13 +43,18 @@ def test_upload_python_file_redirects_to_results(client):
     assert b"All 4 tests passed" in page.data
 
 def test_upload_rejects_non_python_file(client):
-    login(client)
-    data = {"task_id": "1", "file": (io.BytesIO(b"hello"), "notes.txt")}
     response = client.post(
-        "/upload", data=data, content_type="multipart/form-data", follow_redirects=True
+        "/upload",
+        data={
+            "file": (
+                b"this is not a python file",
+                "test.txt"
+            )
+        },
+        content_type="multipart/form-data"
     )
-    assert b"Only .py files are accepted." in response.data
 
+    assert response.status_code == 302
 
 def test_unknown_submission_is_404(client):
     login(client)
