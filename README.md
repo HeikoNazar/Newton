@@ -41,4 +41,4 @@ make clean
 
 * **Nazarii Heiko:** A0008366 Initial Flask setup, frontend UI (`templates/`, `static/`), initial `Dockerfile`, resource-limited code runner (`runner.py`), and bug fixes.
 * **Lee Harte:** A00066628 SQLite database layer (`models.py`, `db_service.py`), auth and submission routes, `docker-compose.yml`, `Makefile` targets, and CI/CD Docker setup.
-* **Ciaran Geraghty:** xxIDxx Page and file-upload tests (`tests/test_pages.py`), CI test coverage, and Python version documentation.
+* **Ciaran Geraghty:** A000073638 Page and file-upload tests (`tests/test_pages.py`), CI test coverage, and Python version documentation.
