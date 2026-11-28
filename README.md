@@ -11,7 +11,7 @@ with Docker Compose.
 - Automatic test running with timeout, CPU and memory limits
 - Result page for each submission with pass/fail per test
 - Tasks page showing which tasks are done
-- GitLab CI pipeline that runs the tests
+- GitHub CI pipeline that runs the tests
 
 ## Prerequisites
 - Git
