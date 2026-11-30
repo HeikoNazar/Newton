@@ -1,4 +1,4 @@
-# Newton Group 2 — Coding Task & Submission Platform
+# Newton — Coding Task & Submission Platform
 
 A containerized Flask web app where users log in, browse coding tasks, upload
 Python solutions, and see which tests pass. Submissions run in a separate
